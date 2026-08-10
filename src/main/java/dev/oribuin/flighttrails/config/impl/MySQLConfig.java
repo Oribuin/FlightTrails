@@ -9,7 +9,7 @@ import org.spongepowered.configurate.objectmapping.meta.Comment;
 public class MySQLConfig {
 
     public static MySQLConfig get() {
-        return FlightTrailsPlugin.getInstance().getConfigLoader().get(MySQLConfig.class);
+        return FlightTrailsPlugin.getInstance().getLoader().get(MySQLConfig.class);
     }
 
     @Comment("Should MySQL be enabled for database storage?")

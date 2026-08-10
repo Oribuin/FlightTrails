@@ -1,5 +1,10 @@
 package dev.oribuin.flighttrails.util;
 
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import net.kyori.adventure.text.minimessage.tag.standard.StandardTags;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import org.jetbrains.annotations.NotNull;
@@ -10,7 +15,24 @@ import java.util.Map;
 public final class TrailUtils {
 
     private static final Map<Material, BlockData> BLOCK_DATA_MAPPING = new HashMap<>();
-
+    public static LegacyComponentSerializer LEGACY_SERIALIZER = LegacyComponentSerializer.legacyAmpersand();
+    public static PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
+    public static MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
+    public static TagResolver RESOLVER = TagResolver.builder()
+            .resolvers(
+                    StandardTags.color(),
+                    StandardTags.gradient(),
+                    StandardTags.decorations(),
+                    StandardTags.clickEvent(),
+                    StandardTags.hoverEvent(),
+                    StandardTags.shadowColor(),
+                    StandardTags.reset(),
+                    StandardTags.font(),
+                    StandardTags.rainbow(),
+                    StandardTags.nbt(),
+                    StandardTags.pride()
+            )
+            .build();
     /**
      * Create block data from a material and cache it
      *

@@ -13,7 +13,7 @@ public class PluginMessages {
     private static final String PREFIX = "<#94bc80><b>Trails</b> <gray>| <white>";
 
     public static PluginMessages get() {
-        return FlightTrailsPlugin.getConfigLoader().get(PluginMessages.class);
+        return FlightTrailsPlugin.getInstance().getLoader().get(PluginMessages.class);
     }
 
     @Comment("The message sent when a user reloads the plugin")

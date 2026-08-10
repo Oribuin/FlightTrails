@@ -1,9 +1,9 @@
 package dev.oribuin.flighttrails.config;
 
-import dev.oribuin.fishing.hook.plugin.PAPIProvider;
-import dev.oribuin.fishing.scheduler.PluginScheduler;
-import dev.oribuin.fishing.util.FishUtils;
-import dev.oribuin.fishing.util.Placeholders;
+import dev.oribuin.flighttrails.hook.PAPIProvider;
+import dev.oribuin.flighttrails.scheduler.PluginScheduler;
+import dev.oribuin.flighttrails.util.Placeholders;
+import dev.oribuin.flighttrails.util.TrailUtils;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
@@ -48,7 +48,7 @@ public class TextMessage {
         this.sound = sound;
         this.titleHeader = titleHeader;
         this.titleSubtitle = titleSubtitle;
-        this.source = FishUtils.getEnum(Sound.Source.class, source, null);
+        this.source = TrailUtils.getEnum(Sound.Source.class, source);
         this.placeholderapi = placeholderapi;
     }
 
@@ -173,19 +173,18 @@ public class TextMessage {
      *
      * @param message      The message being sent
      * @param target       The target of the placeholderapi values if available
-     * @param Placeholders Any possible Placeholders
-     *
+     * @param placeholders Any possible Placeholders
      * @return The formatted message
      */
-    public Component parse(String message, Player target, Placeholders Placeholders) {
+    public Component parse(String message, Player target, Placeholders placeholders) {
         if (message == null) return Component.empty();
-        if (Placeholders == null) Placeholders = dev.oribuin.fishing.util.Placeholders.empty();
+        if (placeholders == null) placeholders = Placeholders.empty();
 
-        boolean usePapi = this.placeholderapi != null ? this.placeholderapi : false;
+        boolean usePapi = this.placeholderapi != null && this.placeholderapi;
 
         return usePapi
-                ? Placeholders.apply(PAPIProvider.apply(target, message))
-                : Placeholders.apply(message);
+                ? placeholders.apply(PAPIProvider.apply(target, message))
+                : placeholders.apply(message);
     }
 
     /**
@@ -193,7 +192,6 @@ public class TextMessage {
      *
      * @param message The message being sent
      * @param target  The target of the placeholderapi values if available
-     *
      * @return The formatted message
      */
     public Component parse(String message, Player target) {
@@ -205,7 +203,6 @@ public class TextMessage {
      *
      * @param message      The message being sent
      * @param Placeholders Any possible Placeholders
-     *
      * @return The formatted message
      */
     public Component parse(String message, Placeholders Placeholders) {
@@ -216,7 +213,6 @@ public class TextMessage {
      * Parse a message through the plugin
      *
      * @param message The message being sent
-     *
      * @return The formatted message
      */
     public Component parse(String message) {

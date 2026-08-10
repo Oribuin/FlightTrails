@@ -48,7 +48,10 @@ public class ConfigHandler<T> {
     public ConfigHandler(Class<T> configClass, File configFile) {
         this.configClass = configClass;
         this.configFile = configFile;
-
+        this.reload();
+    }
+    
+    public void reload() {
         try {
             this.base = ConfigurationReference.fixed(YamlConfigurationLoader.builder()
                     .defaultOptions(options -> options
@@ -72,7 +75,6 @@ public class ConfigHandler<T> {
             FlightTrailsPlugin.getInstance().getLogger().severe("Failed to load configuration [" + this.configFile.getPath() + "] due to: " + ex.getMessage());
         }
     }
-
     /**
      * Save the configuration file
      */

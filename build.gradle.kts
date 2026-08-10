@@ -4,11 +4,11 @@ plugins {
     `java-library`
     `maven-publish`
     id("com.gradleup.shadow") version "9.4.1"
-    id("de.eldoria.plugin-yml.bukkit") version "0.8.0"
+    id("de.eldoria.plugin-yml.bukkit") version "0.9.0"
 }
 
 group = "dev.oribuin"
-version = "3.0.0"
+version = "3.0-SNAPSHOT"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
@@ -38,7 +38,7 @@ dependencies {
     // Commands, Configs & Database
     api("org.incendo:cloud-core:2.0.0")
     api("org.incendo:cloud-annotations:2.0.0")
-    api("org.incendo:cloud-paper:2.0.0-beta.10")
+    api("org.incendo:cloud-paper:2.0.0")
     api("org.spongepowered:configurate-yaml:4.2.0")
     api("com.zaxxer:HikariCP:4.0.3")
     api("dev.triumphteam:triumph-gui:3.1.13") {  // https://triumphteam.dev/docs/triumph-gui/
@@ -47,7 +47,7 @@ dependencies {
     }
 
     // Spigot
-    compileOnly("io.papermc.paper:paper-api:26.2.build.31-alpha")
+    compileOnly("io.papermc.paper:paper-api:26.2.build.+")
     compileOnly("org.jetbrains:annotations:23.0.0")
 
     // External Plugins
@@ -56,16 +56,7 @@ dependencies {
 }
 
 tasks {
-    val commitHash = let {
-        val process = ProcessBuilder("git", "rev-parse", "--short", "HEAD").start()
-        val output = ByteArrayOutputStream()
-        process.inputStream.copyTo(output)
 
-        output.toString().trim()
-    }
-    
-    project.version = commitHash
-    
     compileJava {
         this.options.compilerArgs.add("-parameters")
         this.options.isFork = true
@@ -86,34 +77,12 @@ tasks {
     }
     
     bukkit {
-        this.main = "dev.oribuin.fishing.FishingPlugin"
+        this.main = "dev.oribuin.flighttrails.FlightTrailsPlugin"
         this.version = project.version as String?
         this.author = "Oribuin"
         this.description = "hello"
-        this.apiVersion = "1.21"
-        this.softDepend = listOf("Vault", "HeadDatabase", "PlaceholderAPI", "PlayerPoints")
-    }
-    
-    javadoc {
-        this.options {
-            this as StandardJavadocDocletOptions
-
-            this.links("https://jd.papermc.io/paper/1.21.4/")
-            this.links("https://www.javadoc.io/doc/dev.triumphteam/triumph-gui/3.1.10/")
-
-            // Exclude unnecessary classes from javadocs
-            this.excludeDocFilesSubDir("command")
-            this.excludeDocFilesSubDir("database")
-            this.excludeDocFilesSubDir("listener")
-            this.excludeDocFilesSubDir("gui")
-            this.excludeDocFilesSubDir("hook")
-
-            // encoding options
-            this.addStringOption("encoding", "UTF-8")
-            this.addStringOption("docencoding", "UTF-8")
-            this.addStringOption("charset", "UTF-8")
-            this.addStringOption("locale", "en_US")
-        }
+        this.apiVersion = "26.1"
+        this.softDepend = listOf("PlaceholderAPI")
     }
 
     build {

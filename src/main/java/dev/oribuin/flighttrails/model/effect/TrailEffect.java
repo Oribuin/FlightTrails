@@ -1,6 +1,7 @@
 package dev.oribuin.flighttrails.model.effect;
 
 import com.destroystokyo.paper.ParticleBuilder;
+import dev.oribuin.flighttrails.model.TrailDataType;
 import dev.oribuin.flighttrails.util.TrailUtils;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -12,12 +13,16 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Function;
+
 public final class TrailEffect<T> {
 
     private final String particleId;
     private final T extra;
     private Particle particle;
     private ParticleBuilder builder;
+    private Function<String, T> deserializer;
+    private Function<T, String> serializer;
 
     /**
      * Create a new trail effect for the plugin
@@ -25,10 +30,40 @@ public final class TrailEffect<T> {
      * @param particleId The particle id
      * @param extra      Any extra data for the particle
      */
-    public TrailEffect(String particleId, T extra) {
+    public TrailEffect(String particleId, T extra, Function<String, T> deserializer, Function<T, String> serializer) {
         this.particleId = particleId;
-        this.extra = extra;
         this.particle = TrailUtils.getEnum(Particle.class, this.particleId);
+        this.extra = extra;
+        this.deserializer = deserializer;
+        this.serializer = serializer;
+    }
+
+    /**
+     * Create a new trail effect for the plugin
+     *
+     * @param particleId The particle id
+     * @param extra      Any extra data for the particle
+     */
+    public TrailEffect(String particleId, T extra, TrailDataType<T> dataType) {
+        this.particleId = particleId;
+        this.particle = TrailUtils.getEnum(Particle.class, this.particleId);
+        this.extra = extra;
+        this.serializer = dataType::serialize;
+        this.deserializer = dataType::deserialize;
+    }
+
+    /**
+     * Create a new trail effect for the plugin
+     *
+     * @param particle The particle id
+     * @param extra    Any extra data for the particle
+     */
+    public TrailEffect(Particle particle, T extra, TrailDataType<T> dataType) {
+        this.particleId = particle.name();
+        this.particle = particle;
+        this.extra = extra;
+        this.serializer = dataType::serialize;
+        this.deserializer = dataType::deserialize;
     }
 
     /**
@@ -37,30 +72,33 @@ public final class TrailEffect<T> {
      * @param particleId The particle id
      */
     public TrailEffect(String particleId) {
-        this(particleId, null);
+        this(particleId, null, null, null);
     }
 
     /**
      * Create a new trail effect for the plugin
      *
      * @param particle The particle
-     * @param extra    Any extra data for the particle
+     *
      */
-    public TrailEffect(Particle particle, T extra) {
+    public TrailEffect(Particle particle) {
+        this(particle, null, null, null);
+    }
+
+    /**
+     * Create a new trail effect for the plugin
+     *
+     * @param particle     The particle
+     * @param extra        Any extra data for the particle
+     * @param deserializer The deserializer for the data as a string
+     * @param serializer   The serializer from a string to the extra
+     */
+    public TrailEffect(Particle particle, T extra, Function<String, T> deserializer, Function<T, String> serializer) {
         this.particleId = particle.name();
         this.particle = particle;
         this.extra = extra;
-    }
-
-    /**
-     * Create a new trail effect for the plugin
-     *
-     * @param particle The particle
-     *
-     */
-
-    public TrailEffect(Particle particle) {
-        this(particle, null);
+        this.deserializer = deserializer;
+        this.serializer = serializer;
     }
 
     /**
@@ -92,6 +130,12 @@ public final class TrailEffect<T> {
         this.builder.clone().location(position).spawn();
     }
 
+    public String getExtraAsString() {
+        if (this.extra == null) return null;
+
+        return this.serializer.apply(this.extra);
+    }
+
     public String getParticleId() {
         return particleId;
     }
@@ -114,5 +158,13 @@ public final class TrailEffect<T> {
 
     public void setBuilder(ParticleBuilder builder) {
         this.builder = builder;
+    }
+
+    public Function<String, T> getDeserializer() {
+        return deserializer;
+    }
+
+    public Function<T, String> getSerializer() {
+        return serializer;
     }
 }

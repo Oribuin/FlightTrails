@@ -42,7 +42,6 @@ public class ConfigLoader {
      *
      * @param config The config to load
      * @param <T>    The
-     *
      * @return The initialised config
      */
     @SuppressWarnings("unchecked")
@@ -126,4 +125,9 @@ public class ConfigLoader {
         }
     }
 
+    public void reload() {
+        for (ConfigHandler<?> handler : this.configs.values()) {
+            handler.reload();
+        }
+    }
 }
